@@ -35,6 +35,8 @@ public class SupervisorService extends Service {
     static volatile long lastOk = 0;
     static volatile long lastRepair = 0;
     static volatile int repairCount = 0;
+    static volatile long lastCheck = 0;
+    static volatile int checkCount = 0;
     static volatile String lastError = "";
 
     private Thread worker;
@@ -83,7 +85,7 @@ public class SupervisorService extends Service {
                 repair(this);
             }
             if (cycle % FULL_CHECK_EVERY == 0) {
-                repair(this);
+                scheduledCheck(this);
             }
             cycle++;
             updateNotification(statusText);
@@ -120,8 +122,26 @@ public class SupervisorService extends Service {
         }
     }
 
-    /** Send the repair script to Termux via RUN_COMMAND. */
+    /** Repair because the probe failed. Counts as a repair. */
     static void repair(Context ctx) {
+        long now = System.currentTimeMillis();
+        if (runScript(ctx)) {
+            lastCheck = now;
+            lastRepair = now;
+            repairCount++;
+        }
+    }
+
+    /** Routine full check while the probe is healthy. Not a repair. */
+    static void scheduledCheck(Context ctx) {
+        if (runScript(ctx)) {
+            lastCheck = System.currentTimeMillis();
+            checkCount++;
+        }
+    }
+
+    /** Send check.sh to Termux via RUN_COMMAND. Returns true if sent. */
+    static boolean runScript(Context ctx) {
         try {
             Intent run = new Intent();
             run.setClassName(TERMUX_PKG, TERMUX_SERVICE);
@@ -138,10 +158,10 @@ public class SupervisorService extends Service {
             } else {
                 ctx.startService(run);
             }
-            lastRepair = System.currentTimeMillis();
-            repairCount++;
+            return true;
         } catch (Exception e) {
             lastError = "repair: " + e.getClass().getSimpleName();
+            return false;
         }
     }
 

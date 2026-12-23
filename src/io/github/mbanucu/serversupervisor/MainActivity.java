@@ -164,8 +164,9 @@ public class MainActivity extends Activity {
         sb.append("Service: ").append(SupervisorService.running ? "running" : "stopped").append("\n");
         sb.append("Status: ").append(SupervisorService.statusText).append("\n");
         sb.append("Last healthy: ").append(fmt(SupervisorService.lastOk)).append("\n");
-        sb.append("Last repair: ").append(fmt(SupervisorService.lastRepair))
-                .append(" (").append(SupervisorService.repairCount).append(")\n");
+        sb.append("Last check: ").append(fmt(SupervisorService.lastCheck))
+                .append(" (").append(SupervisorService.checkCount).append(")\n");
+        sb.append("Repairs (probe down): ").append(SupervisorService.repairCount).append("\n");
         if (!SupervisorService.lastError.isEmpty()) {
             sb.append("Last error: ").append(SupervisorService.lastError).append("\n");
         }
