@@ -10,7 +10,7 @@ if ! "$PREFIX/bin/pgrep" -f "runsvdir $SVDIR" >/dev/null 2>&1; then
   "$PREFIX/bin/service-daemon" start >/dev/null 2>&1
   sleep 2
 fi
-for svc in sshd tailscaled profile-site; do
+for svc in sshd tailscaled profile-site herdr-server; do
   "$PREFIX/bin/sv" up "$svc" >/dev/null 2>&1 || true
 done
 
