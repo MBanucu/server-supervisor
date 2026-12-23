@@ -82,7 +82,10 @@ public class SupervisorService extends Service {
                 lastError = "";
             } else {
                 statusText = "down - repairing";
-                repair(this);
+                // Do not stack repairs: check.sh can take a few seconds.
+                if (System.currentTimeMillis() - lastRepair > 30000) {
+                    repair(this);
+                }
             }
             if (cycle % FULL_CHECK_EVERY == 0) {
                 scheduledCheck(this);
